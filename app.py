@@ -21,7 +21,6 @@ if not api_key:
     st.stop()
 
 # --- 1. EXPANDED JOB DATASET (5+ new roles added) ---
-# jobs.csv iruntha atha use pannum, illana itha use pannum
 DEFAULT_JOBS = [
     {"company": "TechNova", "role": "Data Analyst", "location": "Chennai", "experience": "Fresher", "skills": "Python, SQL, Excel, Power BI"},
     {"company": "DataNest", "role": "Python Developer", "location": "Bengaluru", "experience": "Fresher", "skills": "Python, Django, SQL, Git"},
@@ -41,7 +40,6 @@ DEFAULT_JOBS = [
 def load_jobs():
     try:
         df = pd.read_csv("jobs.csv")
-        # jobs.csv la experience column illana Fresher nu podu
         if "experience" not in df.columns:
             df["experience"] = "Fresher"
         return df
@@ -143,7 +141,6 @@ def get_skill_gap(candidate_skills_str, target_role):
     role_jobs = job_df[job_df["role"] == target_role]
     if role_jobs.empty:
         return [], [], []
-    # Ellam jobs oda skills ah serthu required ah edu
     required = set()
     for _, j in role_jobs.iterrows():
         for s in str(j["skills"]).split(","):
@@ -160,7 +157,6 @@ with col1:
     name = st.text_input("Candidate name")
     qualification = st.text_input("Qualification")
 with col2:
-    # All roles from dataset
     all_roles = sorted(job_df["role"].unique().tolist())
     preferred_role = st.selectbox("Preferred role", all_roles)
     skills = st.text_input("Skills (comma-separated)")
@@ -203,9 +199,9 @@ if skills.strip():
         st.metric("Missing / To Learn", len(missing))
         st.error(", ".join(missing) if missing else "No gap! 🎉")
     if missing:
-        st.info(f"💡 Neenga {preferred_role} ku poganum na, itha learn pannanum: **{', '.join(missing)}**")
+        st.info(f"You need to learn for {preferred_role}: **{', '.join(missing)}**")
 else:
-    st.warning("Skills enter pannina thaan skill-gap theriyum.")
+    st.warning("Enter skills to see the skill-gap.")
 
 resume_file = st.file_uploader("Upload a text-based PDF resume", type=["pdf"])
 
@@ -268,9 +264,9 @@ st.divider()
 st.subheader("🎤 Interview Questions")
 if st.button("Generate Interview Questions"):
     if not preferred_role:
-        st.warning("Role select pannu.")
+        st.warning("Select a role.")
     else:
-        with st.spinner("Questions generate panrom..."):
+        with st.spinner("Generating questions..."):
             try:
                 q = llm.invoke(f"Generate 10 practice interview questions for a fresher applying for {preferred_role}. Include technical, programming, scenario-based and HR questions. Label categories.").content
                 st.markdown(q)
@@ -281,9 +277,9 @@ if st.button("Generate Interview Questions"):
 st.subheader("🗺️ 30-Day Learning Roadmap")
 if st.button("Generate 30-Day Roadmap"):
     if not skills.strip():
-        st.warning("Skills enter pannu.")
+        st.warning("Enter your skills.")
     else:
-        with st.spinner("Roadmap create panrom..."):
+        with st.spinner("Creating roadmap..."):
             try:
                 r = llm.invoke(f"Current skills: {skills}\nTarget role: {preferred_role}\nMissing skills: {', '.join(get_skill_gap(skills, preferred_role)[2])}\nCreate a 30-day learning roadmap with weekly topics, practice tasks, one portfolio project and interview preparation. Focus on missing skills.").content
                 st.markdown(r)
