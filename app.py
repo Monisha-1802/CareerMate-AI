@@ -11,7 +11,7 @@ st.set_page_config(page_title="CareerMate AI", page_icon="💼", layout="wide")
 st.title("💼 CareerMate AI")
 st.write("Your AI-powered job search and career preparation assistant.")
 
-# 2. API KEY - Secrets la irunthu edukrom, code la vekkala
+# 2. API KEY 
 try:
     api_key = st.secrets["GOOGLE_API_KEY"]
 except Exception:
